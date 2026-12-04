@@ -62,6 +62,12 @@ def chip(draw, x, y, label, colour):
     return w
 
 
+def chip_right(draw, x1, y, label, colour):
+    """Right-aligned badge: never overlaps the source line on its left."""
+    width = int(draw.textlength(label, font=font(SANS_B, 10))) + 14
+    chip(draw, x1 - 8 - width, y, label, colour)
+
+
 def pin(draw, x, y, number):
     draw.ellipse([x, y, x + 24, y + 24], fill=RED, outline=(255, 255, 255), width=2)
     fnt = font(SANS_B, 12 if number < 10 else 10)
@@ -239,33 +245,30 @@ MIDS = [
 ]
 
 BRIEFS = [
-    ("US · JUSTICE", "Bolton sentencing hearing; US seeks 5 yrs", "AP"),
-    ("SPACE", "Falcon 9 launches CHORUS pair 12:55 UTC", "SPACEX"),
-    ("CHESS", "Sindarov leads Gukesh 5-3 in Game 9", "FIDE"),
-    ("THE GAMBIA", "Silent eve of Barrow third-term vote", "AU"),
-    ("BRAZIL · LAW", "Court opens Bolsonaro dosimetry trial", "BHP"),
+    ("US · JUSTICE", "Bolton hearing; US seeks 5 yrs", "AP"),
+    ("SPACE", "Falcon 9 launches CHORUS 12:55 UTC", "SPACEX"),
+    ("CHESS", "Sindarov leads Gukesh 5-3, G9 played", "FIDE"),
+    ("THE GAMBIA", "Silence before Barrow vote", "AU"),
+    ("BRAZIL · LAW", "Bolsonaro dosimetry trial opens", "BHP"),
     ("URUGUAY", "Mercosur summit hosted by Orsi", "RIGZONE"),
-    ("EU · EPPO", "Fuel-fraud raids: 180+ searches, 7 arrested", "EPPO"),
+    ("EU · EPPO", "Fuel-fraud raids, 7 arrested", "EPPO"),
     ("GAZA", "Storm floods tents; UN urges aid", "UN"),
-    ("ABU DHABI · F1", "Finale: Red Bull, McLaren tied 456", "FIA"),
-    ("GHANA", "13 ex-African leaders meet in Accra", "AU"),
-    ("UGANDA", "Kampala farewell for Chameleone", "NTV"),
-    ("PHILIPPINES", "VP Duterte testifies post-China visit", "INQUIRER"),
-    ("MALAYSIA", "Anwar hosts Singapore Wong, Ipoh", "BERNAMA"),
-    ("INDIA · NAVY", "Navy Day display, Visakhapatnam", "PIB"),
+    ("ABU DHABI · F1", "F1 finale opens, tied on 456", "FIA"),
+    ("GHANA", "13 ex-leaders meet in Accra", "AU"),
+    ("UGANDA", "Kampala farewell, Chameleone", "NTV"),
+    ("PHILIPPINES", "VP Duterte testifies", "INQUIRER"),
+    ("MALAYSIA", "Anwar hosts Wong in Ipoh", "BERNAMA"),
+    ("INDIA · NAVY", "Navy Day display", "PIB"),
     ("NEW ZEALAND", "Waikato mine fast-tracked", "RNZ"),
-    ("FAITH", "Hanukkah first candle at sundown", "JTA"),
-    ("SPACE · US", "NROL-132 launch window tonight", "USSF"),
-    ("NIGERIA", "Boko Haram attack kills nine travellers", "REUTERS"),
-    ("FOOTBALL", "Villa top in Europe; Japan U-17 play", "BBC·FIFA"),
-    ("CRYPTO", "Bitcoin craters after quantum rout", "REUTERS"),
+    ("NIGERIA", "Boko Haram kills nine travellers", "REUTERS"),
     ("WEST BANK", "Israel razes six settler outposts", "REUTERS"),
-    ("WASHINGTON", "Rubio: Russia not serious on peace", "BARCHART"),
-    ("S. KOREA · AVIATION", "Seoul fines 15 foreign airlines", "YONHAP"),
-    ("S. ASIA", "Bangladesh urges Ganga treaty talks", "HINDU"),
+    ("WASHINGTON", "Rubio: Russia not serious", "BARCHART"),
+    ("S. KOREA · AVIATION", "Seoul fines 15 airlines", "YONHAP"),
+    ("HONG KONG", "Three jailed for life, Abby Choi", "BBC"),
+    ("JAPAN · MARKETS", "Nikkei -2.7% on OpenAI miss", "REUTERS"),
+    ("COMMODITIES", "Brent, gold slide; dollar firms", "REUTERS"),
+    ("S. ASIA", "Bangladesh urges Ganga talks", "HINDU"),
     ("GLOBAL", "UNDP: human progress stalls", "UNDP"),
-    ("EUROPE", "EU widens shadow-ship checks", "FR DIPL."),
-    ("LANGUAGE", "Maori word named most beautiful", "RNZ"),
 ]
 
 
@@ -280,7 +283,7 @@ def hero_card(draw, box, number, data):
     y = text_block(draw, (x0 + 10, y + 2), body, font(SANS, 12), (52, 56, 64), x1 - x0 - 20, 15, 3)
     text_block(draw, (x0 + 10, y + 2), why, font(SANS_B, 11), (70, 60, 40), x1 - x0 - 20, 14, 2)
     draw.text((x0 + 10, y1 - 22), source, font=font(SANS_B, 9), fill=GREY)
-    chip(draw, x1 - 96, y1 - 24, label, colour)
+    chip_right(draw, x1, y1 - 24, label, colour)
 
 
 def mid_card(draw, box, number, data):
@@ -293,24 +296,44 @@ def mid_card(draw, box, number, data):
     y = text_block(draw, (x0 + 8, y0 + 61), head, font(SERIF, 13), INK, x1 - x0 - 16, 15, 3)
     text_block(draw, (x0 + 8, y + 1), body, font(SANS, 9), (52, 56, 64), x1 - x0 - 16, 11, 2)
     draw.text((x0 + 8, y1 - 16), source, font=font(SANS_B, 8), fill=GREY)
-    chip(draw, x1 - 88, y1 - 19, label, colour)
+    chip_right(draw, x1, y1 - 19, label, colour)
 
 
 def world_map(draw, box):
     x0, y0, x1, y1 = box
-    draw.rectangle(box, fill=(226, 234, 226), outline=LINE, width=1)
-    land = (150, 178, 140)
+    draw.rectangle(box, fill=(214, 230, 238), outline=LINE, width=1)
+    land = (146, 176, 138)
+    edge = (104, 138, 104)
     w, h = x1 - x0, y1 - y0
+    for gx in range(1, 6):
+        draw.line([x0 + gx * w // 6, y0, x0 + gx * w // 6, y1], fill=(196, 216, 228), width=1)
+    for gy in range(1, 4):
+        draw.line([x0, y0 + gy * h // 4, x1, y0 + gy * h // 4], fill=(196, 216, 228), width=1)
     blobs = [
-        [(0.04, 0.30), (0.16, 0.16), (0.30, 0.20), (0.28, 0.42), (0.16, 0.48), (0.06, 0.44)],
-        [(0.20, 0.52), (0.30, 0.52), (0.32, 0.78), (0.24, 0.92), (0.18, 0.70)],
-        [(0.44, 0.22), (0.56, 0.16), (0.58, 0.34), (0.48, 0.40), (0.43, 0.32)],
-        [(0.46, 0.42), (0.58, 0.42), (0.60, 0.68), (0.52, 0.84), (0.45, 0.62)],
-        [(0.58, 0.18), (0.86, 0.14), (0.92, 0.36), (0.78, 0.52), (0.62, 0.44), (0.57, 0.30)],
-        [(0.80, 0.64), (0.94, 0.62), (0.95, 0.80), (0.82, 0.84)],
+        # North America with Alaska, Hudson notch, Florida, Mexico taper
+        [(0.02, 0.28), (0.10, 0.14), (0.22, 0.10), (0.30, 0.16), (0.27, 0.26), (0.31, 0.34),
+         (0.28, 0.44), (0.24, 0.40), (0.20, 0.48), (0.15, 0.44), (0.08, 0.40), (0.04, 0.34)],
+        # South America: Brazil bulge tapering to Patagonia
+        [(0.21, 0.52), (0.30, 0.50), (0.34, 0.60), (0.30, 0.74), (0.26, 0.92), (0.22, 0.94),
+         (0.20, 0.72), (0.18, 0.58)],
+        # Europe: Iberia, Scandinavia, eastward plain
+        [(0.43, 0.34), (0.45, 0.24), (0.50, 0.14), (0.55, 0.16), (0.57, 0.26), (0.54, 0.36),
+         (0.49, 0.38), (0.46, 0.40)],
+        # Africa: west bulge, horn, southern taper, Madagascar separate below
+        [(0.44, 0.46), (0.54, 0.42), (0.61, 0.48), (0.59, 0.58), (0.55, 0.78), (0.51, 0.86),
+         (0.47, 0.72), (0.43, 0.56)],
+        [(0.60, 0.68), (0.63, 0.70), (0.61, 0.82), (0.59, 0.78)],
+        # Asia: Siberia top, India triangle, SE Asia peninsula, Korea/Japan side
+        [(0.57, 0.24), (0.66, 0.12), (0.84, 0.10), (0.93, 0.20), (0.90, 0.34), (0.84, 0.38),
+         (0.80, 0.52), (0.76, 0.50), (0.74, 0.40), (0.68, 0.52), (0.65, 0.40), (0.59, 0.36)],
+        # Indonesia / Papua arc and Australia with Cape York
+        [(0.74, 0.58), (0.82, 0.56), (0.90, 0.58), (0.88, 0.64), (0.76, 0.64)],
+        [(0.80, 0.70), (0.88, 0.66), (0.92, 0.70), (0.94, 0.80), (0.88, 0.86), (0.80, 0.84),
+         (0.78, 0.76)],
     ]
     for blob in blobs:
-        draw.polygon([(x0 + px * w, y0 + py * h) for px, py in blob], fill=land)
+        pts = [(x0 + px * w, y0 + py * h) for px, py in blob]
+        draw.polygon(pts, fill=land, outline=edge)
     spots = [(0.53, 0.24), (0.88, 0.58), (0.17, 0.30), (0.61, 0.18), (0.86, 0.74),
              (0.83, 0.32), (0.70, 0.43), (0.86, 0.26), (0.62, 0.41), (0.24, 0.57),
              (0.49, 0.31), (0.93, 0.79), (0.44, 0.25)]
@@ -328,7 +351,7 @@ def main():
     # masthead
     d.rectangle([0, 0, W, 112], fill=NAVY)
     d.text((18, 10), "THE WORLD IN ONE DAY", font=font(SANS_B, 12), fill=GOLD)
-    right = "40 SOURCED STORIES · ALL 6 CONTINENTS · RESULTS, NOT PREVIEWS"
+    right = "37 SOURCED STORIES · ALL 6 CONTINENTS · RESULTS, NOT PREVIEWS"
     d.text((W - 18 - d.textlength(right, font=font(SANS_B, 11)), 10), right,
            font=font(SANS_B, 11), fill=(220, 226, 238))
     d.text((18, 26), "Friday 4 December 2026", font=font(SERIF, 54), fill=(255, 255, 255))
@@ -371,15 +394,15 @@ def main():
     d.text((margin, top + 194), "All 6 continents mapped - pins match stories 1-13",
            font=font(SANS, 9), fill=GREY)
     bx = margin + 312
-    d.text((bx, top), "ALSO ON FRIDAY 4 DECEMBER — STORIES 14–40", font=font(SANS_B, 11), fill=INK)
-    right = "27 MORE BRIEFS"
+    d.text((bx, top), "ALSO ON FRIDAY 4 DECEMBER — STORIES 14-37", font=font(SANS_B, 11), fill=INK)
+    right = "24 MORE BRIEFS"
     d.text((W - margin - d.textlength(right, font=font(SANS_B, 10)), top), right,
            font=font(SANS_B, 10), fill=GREY)
     col_w2 = (W - margin - bx - 10) // 2
     for i, (where, what, source) in enumerate(BRIEFS):
-        col, row = divmod(i, 14)
+        col, row = divmod(i, 12)
         x = bx + col * (col_w2 + 10)
-        y = top + 20 + row * 14
+        y = top + 22 + row * 16
         d.ellipse([x, y + 1, x + 15, y + 16], fill=RED)
         fnt = font(SANS_B, 8)
         label = str(i + 14)
@@ -395,7 +418,7 @@ def main():
     traps = ("Sudan Nyala aid strike (Thu 3) · NHS 3,834 flu beds (Thu 3) · ECB €112bn weather study (Thu 3) · "
              "Senegal boat toll (1–2 Dec) · India women's quota bill (Thu 3) · Nepal 3,915 declared dead (Thu 3)")
     text_block(d, (margin + 10, 954), traps, font(SANS, 10), (90, 50, 40), W - 2 * margin - 20, 12, 1)
-    foot = ("Every numbered story (1–40) happened or was first reported Fri 4 Dec 2026 (any time zone). "
+    foot = ("Every numbered story (1-37) happened or was first reported Fri 4 Dec 2026 (any time zone). "
             "Scenes drawn in code, not photographs.")
     d.text((margin, 980), foot, font=font(SANS, 10), fill=GREY)
     legend = "CONFIRMED 2+ outlets · OFFICIAL on record · CLAIM one side"
